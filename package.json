@@ -1,0 +1,65 @@
+{
+  "name": "sk-garden",
+  "version": "0.3.0",
+  "description": "Install individual Skill Garden release editions into your agent project.",
+  "license": "MIT",
+  "bin": {
+    "sk-garden": "bin/skill-garden.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vrindachaa/skill-garden-skills.git"
+  },
+  "scripts": {
+    "test": "node --test test/package.test.cjs"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "bin/skill-garden.cjs",
+    "bin/browse.cjs",
+    "bin/plates.cjs",
+    "bin/bloom.cjs",
+    "bin/catalog.cjs",
+    "bin/folders.cjs",
+    "skills/batch-harness-design/SKILL.md",
+    "skills/brainstorm/SKILL.md",
+    "skills/cost-gated-fanout/SKILL.md",
+    "skills/course-and-assessment-design/SKILL.md",
+    "skills/course-and-assessment-design/references/entrustment-and-competency.md",
+    "skills/course-design/SKILL.md",
+    "skills/course-design/templates/DIAGNOSIS.md",
+    "skills/course-design/templates/EXAM.md",
+    "skills/course-design/templates/FORMATIVE.md",
+    "skills/course-design/templates/RUBRIC.md",
+    "skills/course-design/templates/SIGNOFF.md",
+    "skills/course-design/templates/SYLLABUS.md",
+    "skills/gallerize/SKILL.md",
+    "skills/gallerize/references/botanical-scene.md",
+    "skills/gallerize/references/flower-morphology.md",
+    "skills/gallerize/references/representation-contract.md",
+    "skills/gallerize/scripts/concept_brief.py",
+    "skills/gallerize/scripts/gallerize_beds.py",
+    "skills/gradebook/SKILL.md",
+    "skills/gradebook/scripts/gradebook.py",
+    "skills/interactive-web-visuals/SKILL.md",
+    "skills/prior-artsy/SKILL.md",
+    "skills/prompt-optimizer/SKILL.md",
+    "skills/prompt-optimizer/references/pnqs-v5-rubric.md",
+    "skills/prompt-optimizer/scripts/score.py",
+    "skills/showstopper-design/SKILL.md",
+    "skills/showstopper-design/references/sculpture-engine.md",
+    "skills/showstopper-design/templates/sculpture.html",
+    "skills/student-drills/SKILL.md",
+    "skills/student-drills/references/comparison-images.md",
+    "skills/student-drills/scripts/run_student.py",
+    "skills/student-drills/templates/GRADE.md",
+    "skills/student-drills/templates/SELF-GRADE.md",
+    "skills/train/SKILL.md"
+  ]
+}

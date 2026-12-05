@@ -1,3 +1,7 @@
+---
+tags: [skill-library, course-design, creative-web]
+---
+
 # Parametric sculpture: the proven implementation pattern
 
 This is a technical recipe for the approved experiment, not a required aesthetic. Use raw WebGL when real depth, material lighting, and smooth geometry matter. Use Canvas 2D when it better expresses the concept. A single HTML can embed all CSS, shaders and JavaScript without libraries or assets.

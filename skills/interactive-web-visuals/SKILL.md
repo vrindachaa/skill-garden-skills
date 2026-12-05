@@ -5,6 +5,7 @@ author: V (vrindachaa), Hermes Agent
 license: MIT
 metadata:
   published: true
+tags: [skill-library, course-design, creative-web, math-visualization, agent-training]
 ---
 
 # Interactive Web Visuals

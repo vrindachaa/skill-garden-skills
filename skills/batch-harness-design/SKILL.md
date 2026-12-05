@@ -8,6 +8,7 @@ metadata:
   hermes:
     tags: [batch, fan-out, orchestration, reliability, checkpoints]
     related_skills: [cost-gated-fanout]
+tags: [skill-library, course-design]
 ---
 
 # Batch Harness Design

@@ -1,3 +1,7 @@
+---
+tags: [skill-library, course-design, assessment-integrity, agent-training, 3d-art]
+---
+
 # Presentation derivatives for visual comparisons
 
 Use when the course owner requests a background or other presentation-only change to existing before/after renders. This is not a new student build or replacement grading evidence.

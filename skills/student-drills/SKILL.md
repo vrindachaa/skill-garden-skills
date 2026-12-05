@@ -10,6 +10,7 @@ metadata:
   hermes:
     tags: [training, grading, cli, attempts, evaluation, agents]
     related_skills: [train, course-design, gradebook]
+tags: [skill-library, course-design, agent-training, assessment-integrity, 3d-art]
 ---
 
 # Student drills

@@ -1,3 +1,7 @@
+---
+tags: [skill-library, course-design]
+---
+
 # Representation contract
 
 A representation is not a theme. It is the rule that turns collection data into a visual world.

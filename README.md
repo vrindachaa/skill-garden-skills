@@ -1,3 +1,7 @@
+---
+tags: [skill-library, course-design]
+---
+
 # Skill Garden
 
 Individual, installable agent skills by V. Each directory in `skills/` is a reviewed release edition with its own instructions and supporting files. The private garden, development skills, training records and agent profiles are not distributed here.

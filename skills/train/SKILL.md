@@ -10,6 +10,7 @@ metadata:
   hermes:
     tags: [training, teaching, curriculum, agents, grading, professor, entrustment]
     related_skills: [course-design, student-drills, gradebook]
+tags: [skill-library, course-design, agent-training, assessment-integrity]
 ---
 
 # Train

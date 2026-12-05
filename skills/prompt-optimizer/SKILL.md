@@ -8,6 +8,7 @@ metadata:
   published: true
   hermes:
     tags: [prompts, scoring, optimization, rubric, pnqs]
+tags: [skill-library, course-design]
 ---
 
 # Prompt Optimizer Skill

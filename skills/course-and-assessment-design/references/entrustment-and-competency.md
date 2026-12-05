@@ -1,3 +1,7 @@
+---
+tags: [skill-library, course-design, assessment-integrity, agent-training]
+---
+
 # Entrustment, competency, and the evidence base
 
 Depth for `course-and-assessment-design`. Load when choosing how to *report* an outcome, or when a

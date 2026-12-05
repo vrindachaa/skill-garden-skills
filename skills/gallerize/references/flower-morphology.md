@@ -1,3 +1,7 @@
+---
+tags: [skill-library, course-design]
+---
+
 # Flower morphology and the petal engine
 
 For botanical representations where the flowers must survive a close look. Sourced facts first, then the geometry that renders them.

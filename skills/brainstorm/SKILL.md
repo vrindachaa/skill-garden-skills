@@ -8,6 +8,7 @@ metadata:
   hermes:
     tags: [brainstorm, ideas, framing, premise, problem-solving, planning]
     related_skills: [prior-artsy]
+tags: [skill-library, course-design]
 ---
 
 # Brainstorm

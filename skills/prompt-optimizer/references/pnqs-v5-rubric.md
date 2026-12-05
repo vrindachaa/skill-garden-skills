@@ -1,3 +1,7 @@
+---
+tags: [skill-library, course-design]
+---
+
 # PnQs v5 — Prompt Net Quality Score (agnostic)
 
 A 0.00–5.00 rubric for judging whether a prompt makes successful execution likely. This is a structured review, not an empirical performance measurement.

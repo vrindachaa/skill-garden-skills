@@ -10,6 +10,7 @@ metadata:
   hermes:
     tags: [assessment, curriculum, rubric, training, evals, grading, syllabus]
     related_skills: [prior-artsy, brainstorm, grounded-citations]
+tags: [skill-library, course-design, agent-training, assessment-integrity]
 ---
 
 # Course and assessment design

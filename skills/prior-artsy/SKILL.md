@@ -9,6 +9,7 @@ metadata:
   hermes:
     tags: [research, prior-art, process, competitive, options]
     related_skills: [brainstorm]
+tags: [skill-library, course-design, prior-art]
 ---
 
 # Prior Artsy

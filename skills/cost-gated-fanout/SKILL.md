@@ -8,6 +8,7 @@ metadata:
   hermes:
     tags: [fan-out, cost, multi-agent, budget, orchestration]
     related_skills: [batch-harness-design]
+tags: [skill-library, course-design]
 ---
 
 # Cost-Gated Fan-out

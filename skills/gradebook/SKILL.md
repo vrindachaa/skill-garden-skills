@@ -10,6 +10,7 @@ metadata:
   hermes:
     tags: [training, records, gradebook, provenance, agents]
     related_skills: [train, course-design, student-drills]
+tags: [skill-library, course-design, agent-training, assessment-integrity]
 ---
 
 # Gradebook

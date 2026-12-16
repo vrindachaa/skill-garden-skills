@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Packets(unittest.TestCase):
     def setUp(self):
-        self.assertTrue((ROOT / 'evals/prepare_v2.py').is_file(), 'missing offline packet builder')
-        from evals import prepare_v2
-        self.builder = prepare_v2
+        self.assertTrue((ROOT / 'evals/prepare.py').is_file(), 'missing offline packet builder')
+        from evals import prepare
+        self.builder = prepare
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.parent = Path(temp.name)

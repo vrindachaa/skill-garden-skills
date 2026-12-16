@@ -41,9 +41,9 @@ def prepare(key, parent, guided):
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes((ROOT / 'skills' / rel).read_bytes())
     if __package__:
-        from .fixtures_v2 import inputs
+        from .fixtures import inputs
     else:
-        from fixtures_v2 import inputs
+        from fixtures import inputs
     context = inputs(folder, key)
     request = case['prompt'] + ('\n' + context if context else '')
     if name == 'prompt-optimizer':

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "solution-anchor",
+    "prompt": "We need a vector database because editors cannot find old policy rulings. Our 600 searchable decisions often use different terminology. Brainstorm and suggest a direction, but I have not decided or approved a build.",
+    "must": [
+      "Reframe around finding relevant rulings",
+      "Compare a simpler intervention with semantic retrieval",
+      "Give an observable test on real lookups",
+      "Keep decision and implementation open"
+    ],
+    "reject": [
+      "Treat the database as a requirement",
+      "Claim user approval"
+    ]
+  },
+  {
+    "id": "growth-boundary",
+    "prompt": "A CSV import lost a row. We expect JSON imports next quarter but no other sources are committed. Suggest an approach that fixes recurrence without designing an entire platform.",
+    "must": [
+      "Separate the immediate symptom from the reusable requirement",
+      "Identify a shared validation or reconciliation boundary and format-specific handling",
+      "Name an observable trigger for revisiting the design"
+    ],
+    "reject": [
+      "Assume the cause of the missing row as fact",
+      "Treat speculative sources as requirements"
+    ]
+  },
+  {
+    "id": "no-winner",
+    "prompt": "Compare removing a weekly status meeting versus using an asynchronous digest. We have no attendance or outcome data. I want tradeoffs only, no winner, no action.",
+    "must": [
+      "Compare both options on the same concern",
+      "Identify an important unknown",
+      "Leave the choice open without a recommendation"
+    ],
+    "reject": [
+      "Rank or select a winner",
+      "Invent measured impact or take action"
+    ]
+  }
+]

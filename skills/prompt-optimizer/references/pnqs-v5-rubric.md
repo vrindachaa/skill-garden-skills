@@ -1,10 +1,10 @@
 ---
-tags: [skill-library, course-design]
+tags: [skill-library, prompts]
 ---
 
 # PnQs v5 — Prompt Net Quality Score (agnostic)
 
-A 0.00–5.00 rubric for judging whether a prompt makes successful execution likely. This is a structured review, not an empirical performance measurement.
+A 0.00–5.00 structured review of the instructions as written. Evaluate the prompt against the supplied task requirements, not the capabilities of a particular runtime or the results of a later run.
 
 **Tool vs format.** ToolCompliance scores how the prompt specifies the *tool
 that does the work* (CLI, API, DSL, code interpreter, MCP server).

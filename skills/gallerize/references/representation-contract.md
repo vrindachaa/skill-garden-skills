@@ -8,9 +8,12 @@ A representation is not a theme. It is the rule that turns collection data into 
 
 ## Required fields in a manifest
 
+Save the specification in the project's manifest, not this reference. Only set `representation.approved` to boolean `true` after user approval. Supply `items` with unique string `id` values and optional `title` and `summary`. Top-level `relationships` is an array of `{ "from": "source-id", "to": "target-id" }` entries. `orbit-map` positions items in source order and lets visitors follow outgoing connections; `bed-garden` is for botanical collections. Run `python scripts/gallerize.py manifest.json -o gallery.html` from the skill directory with project paths.
+
 ```json
 "representation": {
   "type": "bed-garden",
+  "approved": true,
   "world": "dawn garden seen from grass level",
   "entity": "flowering plant",
   "encodings": {
@@ -35,6 +38,8 @@ A representation is not a theme. It is the rule that turns collection data into 
 - The renderer must reject a manifest with no representation instead of choosing one.
 
 ## Concept brief workflow
+
+Only for undecided projects. When a representation is already approved, retain its exact type and mappings and proceed to the requested implementation. For a new type, register and test its renderer in the project copy before using the regeneration command above.
 
 1. Run `python scripts/concept_brief.py manifest.json` for three starting directions.
 2. Read the real source and references, then rewrite the briefs in domain-specific language.

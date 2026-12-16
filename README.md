@@ -1,5 +1,5 @@
 ---
-tags: [skill-library, course-design]
+tags: [skills, skill-library]
 ---
 
 # Skill Garden

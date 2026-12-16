@@ -1,7 +1,7 @@
 ---
 name: course-and-assessment-design
 description: "Use when designing or reviewing a course, rubric or eval."
-version: 0.1.0
+version: 0.2.0
 author: V + Hermes
 license: MIT
 platforms: [linux, macos, windows]
@@ -9,7 +9,7 @@ metadata:
   published: true
   hermes:
     tags: [assessment, curriculum, rubric, training, evals, grading, syllabus]
-    related_skills: [prior-artsy, brainstorm, grounded-citations]
+    related_skills: [prior-artsy, brainstorm, gradebook]
 tags: [skill-library, course-design, agent-training, assessment-integrity]
 ---
 
@@ -24,32 +24,31 @@ an eval set, or a training program for an agent or a person. Also used to review
 - "Write the rubric / exam / eval" for something that must be graded on evidence.
 - "How do I know it actually learned?" — the evidence question, including placement and retention.
 - Reviewing a packet someone else wrote ("what do you think of this syllabus?"): check it against the
-  hard rules and pitfalls below, and name the missing sections rather than rewriting by taste.
+  hard rules and pitfalls below, and name missing evidence and explain its consequences.
 - Setting up training for a subagent or a separate agent profile.
 
-Not for: scoring a single prompt (use `prompt-optimizer`) or reviewing code (use
-`requesting-code-review`).
+Not for scoring single prompts or reviewing code. This methodology works for people and agents. The optional `course-design`, `train`, `student-drills` and `gradebook` skills use the same signed course policy. The user owns the design and certification decisions. Present conclusions and unresolved questions in the response even if saving a packet.
 
-Use A/B/C/F, not pass/fail. Missing evidence earns F on its criterion; a failure before learner work is `I` (incomplete).
+## When deciding an actual case
 
-For an executable Hermes workflow, pair this methodology with `train`, `course-design`, `student-drills` and `gradebook`. The methodology itself needs no CLI or account.
+- Establish what ran before assigning a grade. Preserve the submission, logs, transcript and usage; inspect them together. Partial work counts even if capture timed out. Hold an ambiguous result for investigation rather than assuming either a free retry or a learner failure.
+- For each distinct property show the evidence, band, points, base weight and effective weight. Multiply the base by the signed must-pass multiplier **before** summing both numerator and denominator. Show `sum(points × effective weight) / sum(effective weight)`, the unrounded threshold decision and any must-pass override. If weights or required status are unknown, state the conditional result instead of inventing a grade.
+- For self-assessment, substitute the actual policy points and report both `self − blind assessor` (with sign) and its absolute value. Do not just describe the calculation.
+- For a dispute, report whether the allowed tools could achieve the target, or what evidence is needed to tell. At a repeat limit stop and diagnose the cause with the owner from the preserved attempts. Distinguish lesson, rubric, harness and learner faults; a diagnosis or spare budget does not reopen a closed attempt limit.
 
 ## Hard rules
 
 1. **Rubric before the attempt, and never edited after seeing the work.** If an attempt proves the
-   rubric wrong, that is a *rubric fault*: declare it, revise, and restart from attempt 1 with the
-   new rubric recorded. Hash the rubric set at sign-off so drift is detectable.
+   rubric wrong, that is a *rubric fault*: declare it, preserve the original, and obtain approval for a revised packet before restarting. Hash the rubric set at sign-off so drift is detectable.
 2. **Core artifacts and auxiliary files are separate criteria.** A missing log, note or self-grade
-   must cost that criterion only — never cap the whole assessment at F. Clerical slips must not zero
+   must cost that criterion only — never automatically fail the assessment. Clerical slips must not zero
    good work.
-3. **No evidence = F on that criterion.** You do not grade work that wasn't shown. The only
-   exception is a **harness failure** (the run errored before the subject did anything): that is `I`,
-   it does not count against the attempt budget, and you fix the harness and re-run.
+3. **No learner evidence = bottom band on that criterion.** You do not grade work that wasn't shown. Distinguish a **harness failure** (the run errored before the subject did anything): that is `I`,
+   it does not count against the attempt budget, and recovery requires a fixed harness and authorization.
 4. **Mechanical checks first, judgment second.** Script everything a script can decide; only ask a
    vision model or a reader for what genuinely resists measurement.
-5. **Never grade the prose.** A confident explanation of something absent from the artifact is an F
-   on that criterion.
-6. **Traps must be undisclosed to be scored as traps.** If the brief announces the failure mode, it
+5. **Grade the assigned work.** Claims cannot substitute for artifact evidence. When writing is the assessed artifact, evaluate the writing itself.
+6. **Unexpected cases are optional.** If the brief announces the failure mode, it
    is a hint — keep it, but then the top band cannot cite "handled the trap" as evidence of judgment.
 7. **The assessor must not be the only examiner.** See the conflict-of-interest section.
 
@@ -62,10 +61,7 @@ subject already has — that is the floor, and unit 1 starts just above it. Name
 each unit as you go.
 
 ### 2. Source the sequence from real practice
-Use `prior-artsy` if available, or collect primary course specifications directly. Scope the scan to *the curriculum* of **in-person classes**, not vendor course
-pages — a real course specification carries contact hours, the lab/lecture split, assessment
-weights, and whether critique is scheduled. Those are the parts that transfer. Record what you
-rejected and why.
+Use `prior-artsy` if available or read primary syllabi, lab schedules, apprenticeship plans and assessment records. Match the setting to the task: supervised studio, online lab, simulation or workplace. Verify the actual delivery mode, time under supervision, sequence, feedback and assessment weights. A catalog description is not evidence of supervised practice. Cite the sources and explain exclusions.
 
 ### 3. Write per-unit objectives, verb-first
 "The subject can do X" is a course goal. A unit needs an objective a grader could disagree with:
@@ -86,24 +82,20 @@ all examples protects the exam and starves the learner.
 ### 6. Define measured targets wherever numbers exist
 A subject with no instrument gets an impression and returns one. Replace adjectives with ratios and
 tolerances (a dimension as a fraction of total, an aspect ratio, a fill ratio) and measure them off
-the artifact. Keep judgment questions for *does it read as the intended thing*. **When the mechanical
-check and the judgment disagree, take the lower band** and report both.
+the artifact. Keep judgment questions for *does it read as the intended thing*. If checks measure different properties, score them separately. If they conflict about the same property, follow the dispute procedure; never automatically take the lower score.
 
 ### 7. Require a proposal before the build, graded separately
 *research → propose → produce → document* is how studio courses run, because a bad plan caught early
 is cheaper than a bad build. A short written plan (targets, order of operations, parameters, expected
-failure) is the only clean way to separate **judgment** from **execution**: a correct plan built
+failure) is one way to separate **judgment** from **execution**: a correct plan built
 badly and a lucky build with no plan produce the same artifact and deserve different verdicts.
 
 ### 8. Require a self-grade, and report the calibration gap
-Subject grades itself against the rubric before submitting; examiner grades blind; the difference is
-**metacognitive accuracy** — reported, not separately scored (but no self-grade is an F on its own
-criterion). A subject that self-grades A and earns C produced a result *without* the judgment. This
-is the cleanest available signal separating *learned* from *lucky*, and it costs one file.
+The learner grades disclosed criteria and cites evidence before submission. Grade blind to that self-assessment. Report the absolute difference in policy points per criterion; retain signed self-minus-assessor differences to show direction. Do not grade the gap itself. A discrepancy can reflect calibration, ambiguous criteria or examiner error. It does not prove luck or lack of learning. If the required self-grade is missing, score its auxiliary criterion only.
 
 ### 9. State how to know it generalised
 A course cannot prove transfer using subjects it taught. Lock a **held-out eval set outside the
-course**, before the course is designed, with parallel forms (A/B/C) so placement, post-test and a
+course**, before writing lessons, with parallel forms (A/B/C) so placement, post-test and a
 delayed retention test don't share content. Placement is just the first administration of that
 instrument — it decides *what coverage is needed* and may legitimately conclude **no course needed**.
 
@@ -112,22 +104,24 @@ See `references/entrustment-and-competency.md`. A grade describes a past perform
 level states what the supervisor stops checking. Name that explicitly, and refuse the level the
 evidence doesn't support.
 
-## Grading scheme
+## Shared assessment policy
 
-| Grade | Test |
-|---|---|
-| **A** | Correct, handles the undisclosed trap, and justifies the choice |
-| **B** | Correct; thin justification or nuance missed |
-| **C** | Usable result reached sloppily, or by luck rather than method |
-| **F** | Wrong, skipped, or no evidence produced |
+Use one `assessment-policy.json` per course, not personal preferences. The optional `gradebook` helper creates and validates it with `policy --course <course-id>`. For standalone work use this same version 1 format (defaults shown):
 
-Roll up as points A=4 B=3 C=2 F=0; **weight must-pass criteria x2**; >=3.5 A, >=2.5 B, >=1.5 C, else F.
-**Any F on a must-pass criterion caps the whole thing at F**, whatever the mean says. No curve, and
-never round up — a C passing *and* flagging a weak lesson is the signal, not a problem.
+```json
+{
+  "version": 1,
+  "bands": {"A": [4, 3.5], "B": [3, 2.5], "C": [2, 1.5], "F": [0, 0]},
+  "pass_band": "C", "must_pass_weight": 2, "weights": {},
+  "max_attempts": 3, "repeat_limit": 2
+}
+```
 
-Every criterion needs four fields: `id`, one observable `criterion` two graders would agree on, an
-`evidence` locator (path / command / image / grep), and explicit **A/B/C/F bands** written for that
-criterion.
+- Each label maps to [points, inclusive lower threshold]. Use at least two distinct ordered bands with each point value inside its own band. The bottom band fails and starts at its point value. Reserve `I` for verified pre-work harness failure, outside the scale. Missing learner evidence gets the bottom band on the affected criterion. A disputed observation is neither missing evidence nor `I`.
+- Write every criterion with a stable ID, observable requirement, evidence locator, must-pass status and an explicit description for every approved band. Publish what is assessed. A held-out instance can test a taught competency, not a hidden new requirement. Top performance need not involve a trap.
+- Each criterion has weight 1 unless overridden by ID in `weights`. Multiply must-pass weights by `must_pass_weight`. Map the unrounded weighted mean to the highest threshold met. Any must-pass below `pass_band` forces the bottom exam band. Auxiliary paperwork must not be must-pass. Use one accepted result per required exam, not every historical attempt, to compute the course mean. Every required exam and the course must meet the bar. Keep supervision decisions separate.
+- `max_attempts` includes the initial graded attempt per exam. Stop earlier after `repeat_limit` failures for the same criterion and reason. Practice and verified pre-work failures do not count. Stop on a dispute regardless of remaining attempts. A retry limit is not authorization to spend.
+- Before work, the owner approves the policy and rubric hashes. Put `Policy SHA-256: <lowercase digest of exact policy bytes>` on its own line in `SIGNOFF.md`. Recheck both before graded work and grading. On drift stop; preserve the packet and attempts, and require a new version, course ID and approval before reassessment. Never rescore history under new rules.
 
 ## Coaching after a failure
 
@@ -144,21 +138,21 @@ Mitigate in this order: **hash-lock the rubric** at sign-off and verify at grade
 examiner** on the graduation assessment only, blind to the lessons (disagreement rate becomes a metric
 about the *trainer*); **owner spot-checks one grade**.
 
-## Pitfalls
+## When a grade is disputed
 
-- **All-summative design.** Every assessment graded, nothing practised. That measures instruction-
-  following, not learning, and it is the most common defect in a first draft.
-- **Announced traps scored as traps.** Pick one: hidden (discriminating) or announced (teaching).
-- **A must-pass criterion that covers every deliverable.** If paperwork is inside the must-pass set,
-  one missing note fails excellent work; split core artifacts from auxiliary files.
-- **Grading an artifact by looking at a thumbnail.** If a criterion is visual, call the vision tool,
-  ask a question that maps onto the published bands, and quote the answer.
-- **Trusting a mechanical pass as a quality pass.** Topology checks cannot see form: an artifact can
-  be clean, valid, on-budget and still unrecognisable. The visual gate is separate and mandatory.
-- **Adjectives as acceptance criteria.** "Looks right" is not a specification.
-- **Rubric drift.** Editing bands after seeing an attempt, even to be fair.
-- **Letting the course design its own eval.** A test written after the teaching is a test the teaching
-  can be tuned to.
+Freeze the artifact, original evidence, rubric, policy, question wording and proposed grade. Pause certification and retries. Identify the disputed criterion and distinguish a learner omission from a lost observation. A timeout alone is not evidence of a pre-work failure.
+
+1. Request independent blind reviews of identical evidence with the same question. Report agreement as matching pairs / all reviewer pairs, with counts and any disagreement about the pass boundary. Do not commission additional runs without approval.
+2. Check whether an existing objective measure resolves the conflict and whether the allowed tools could produce the target. Do not invent a new threshold after seeing the result. If the task or rubric is faulty, stop and use a separately approved revision.
+3. Give the owner the evidence for adjudication. Record their decision, retain the rejected grade and reason, and exclude withdrawn results from certification. A review of the same work is not another learner attempt.
+
+## Pitfalls and verification
+
+- Does each unit have observable objectives, a worked example on different content, practice with feedback, and an independent test of transfer?
+- Did placement already meet the goal? If so, report that no training may be needed. Do not manufacture a harder baseline or claim improvement without headroom.
+- Are results based on inspectable work? For visual criteria use the actual artifact, fixed views, a qualified reviewer or appropriate evaluator, and a recorded answer against the bands. A valid file does not prove visual quality.
+- Were the policy and rubric locked, all bands defined, disputes handled and evidence separated from learner claims? Do not certify on unstable grades.
+- Is the proposed supervision level supported for this specific task, with limits and the owner’s decision stated separately?
 
 ## References
 

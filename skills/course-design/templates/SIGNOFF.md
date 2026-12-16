@@ -12,10 +12,17 @@ Training is **not authorized** until this file exists and records the course own
 
 - Syllabus: <n> units, outcome: <one line>
 - Exams: <list>
-- Approved rubric file paths and SHA-256 digests: <list; verify again at grading>
+Repeat the following standalone line for each exam, eval and retention form. Use its exact filename stem (letters, digits, hyphens or underscores) and lowercase SHA-256 of the approved file bytes. Verify before launch and grading.
+
+Rubric SHA-256: rubrics/<exam>.md <digest>
+
 - Rubrics: <n> criteria total, <m> must-pass
 - Pass bar: <as stated>
-- Attempt cap: 3 per exam
+- Per-exam limits: <max_attempts> graded; <repeat_limit> matching failures
+- Confirm the scale, weights and bar from `assessment-policy.json`. Copy the exact line from the gradebook policy command:
+
+Policy SHA-256: <digest>
+
 - Cost ceiling: $<x>
 
 ## Amendments the course owner asked for
@@ -29,4 +36,4 @@ conversation only.
 
 ## Explicitly not authorized
 
-- <e.g. `--yolo` student runs, network access, paid image generation, more than 3 attempts>
+- <list excluded actions, access, costs and extra attempts>

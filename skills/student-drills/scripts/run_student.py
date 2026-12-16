@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import hashlib
 import os
 import re
 import shutil
@@ -42,7 +43,7 @@ def main() -> int:
     ap.add_argument("--student", required=True, help="student Hermes profile name")
     ap.add_argument("--course", required=True, help="course folder (absolute)")
     ap.add_argument("--exam", required=True, help="exam id, e.g. 01-blockout")
-    ap.add_argument("--attempt", required=True, choices=("0-baseline", "formative-1", "formative-2", "1", "2", "3"))
+    ap.add_argument("--attempt", required=True, help="0-baseline, formative-1, formative-2, or a positive graded number")
     ap.add_argument("--prompt-file", help="path to the exam prompt (relative to --course or absolute)")
     ap.add_argument("--prompt", help="inline prompt text (use --prompt-file normally)")
     ap.add_argument("--timeout", type=int, default=900, help="seconds (default 900)")
@@ -64,6 +65,47 @@ def main() -> int:
     if not signoff.is_file() or not signoff.read_text(encoding="utf-8").strip():
         print(f"REFUSED: written authorization missing: {signoff.name}")
         return 3
+
+    graded = bool(re.fullmatch(r'[1-9][0-9]*', args.attempt))
+    if not graded and args.attempt not in ('0-baseline', 'formative-1', 'formative-2'):
+        ap.error('invalid attempt identifier')
+    digest = None
+    if args.attempt != '0-baseline':
+        try:
+            import importlib.util
+            policy_path = Path(__file__).resolve().parents[2] / 'gradebook' / 'scripts' / 'assessment.py'
+            spec = importlib.util.spec_from_file_location('training_assessment', policy_path)
+            if spec is None or spec.loader is None:
+                raise ValueError('assessment policy validator unavailable')
+            assessment = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(assessment)
+            assessment.signed_rubric(course, args.exam)
+            raw = (course / 'assessment-policy.json').read_bytes()
+            digest = hashlib.sha256(raw).hexdigest()
+            if re.findall(r'^Policy SHA-256: (.+)$', signoff.read_text(encoding='utf-8'), re.M) != [digest]:
+                raise ValueError('missing or changed policy digest')
+            rules = json.loads(raw)
+            limit = rules['max_attempts']
+            if rules['version'] != 1 or type(limit) is not int or limit < 1:
+                raise ValueError('invalid policy version or attempt limit')
+            if graded and int(args.attempt) > limit:
+                raise ValueError('attempt exceeds approved limit')
+            book = json.loads((course.parent.parent / 'gradebook.json').read_text(encoding='utf-8'))
+            if book['policies'][course.name]['sha256'] != digest:
+                raise ValueError('gradebook policy does not match this packet')
+            events = [e for e in book['events'] if e['course'] == course.name and e['student'] == args.student]
+            if not any(e['event'] == 'signoff' and e.get('policy_sha256') == digest for e in events):
+                raise ValueError('record the signed packet in the gradebook first')
+            prior = [e for e in events if e['event'] == 'attempt' and e.get('exam') == args.exam
+                     and e.get('grade') != 'I']
+            if graded and int(args.attempt) != len(prior) + 1:
+                raise ValueError('attempt number does not follow the gradebook')
+            failures = [e['failure_key'] for e in prior if e.get('failure_key')]
+            if any(failures.count(key) >= rules['repeat_limit'] for key in set(failures)):
+                raise ValueError('repeat limit reached; escalate instead of launching')
+        except (OSError, KeyError, ValueError, TypeError) as exc:
+            print(f'REFUSED: {exc}')
+            return 3
 
     if args.prompt_file:
         pf = Path(args.prompt_file)
@@ -166,7 +208,8 @@ def main() -> int:
         "classification": "needs-review" if harness_error else "gradeable",
         "review_reason": harness_error,
         "usage": usage,
-        "counts_as_attempt": None if harness_error else args.attempt in ("1", "2", "3"),
+        "counts_as_attempt": None if harness_error else graded,
+        "policy_sha256": digest,
     }
     (outdir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 

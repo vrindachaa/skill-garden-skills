@@ -17,7 +17,7 @@ tags: [skill-library, course-design, agent-training, assessment-integrity]
 
 The entrypoint. Runs a full course: a subject goes in, a student agent that provably has the skill comes out — or a diagnosis explaining why it doesn't.
 
-Load `course-design` for phase 3, `student-drills` for phase 5, `gradebook` for phase 6.
+Use `gradebook` to initialize the course’s `assessment-policy.json` before `course-design`. Use one course ID (the folder name) throughout. Show the owner the scale, thresholds, weights, required exams and retry rules. An existing packet without the signed policy needs review and sign-off before new graded work. Do not change historical evidence.
 
 ## Vocabulary
 
@@ -27,11 +27,15 @@ Load `course-design` for phase 3, `student-drills` for phase 5, `gradebook` for 
 | **course** | One subject taught to one student, in `<training-root>/courses/<student>-<subject>/`. |
 | **packet** | syllabus + lessons + formative work + demonstrations + exams + rubrics. The thing the course owner signs off. |
 | **formative run** | Ungraded, mechanically-checked dry run. **Not** an attempt; no letter. |
-| **attempt** | One paid student run against a graded exam. Max 3 per exam. |
-| **calibration gap** | \|student's self-grade − your grade\|. Measures whether it knows what it doesn't know. |
+| **attempt** | One graded run. Count per exam under the approved policy. |
+| **calibration gap** | Absolute difference in policy points. A diagnostic, not proof of judgment. |
 | **entrustment** | Supervision level at which the student may do this without you (1–5). |
 
 ## Resume existing coursework before planning
+
+Prefer the configured root and existing event history over stale intake paths. Before continuing, match the recorded signoff to the course, recompute SHA-256 over the exact policy and relevant rubric bytes and compare with `SIGNOFF.md`. Hold on any discrepancy or unresolved dispute. Preserve the original packet and attempts for owner review; recheck spending authority separately.
+
+Report baseline and post-lesson results on separate lines with task, outcome, actual model/provider, persistent state and cost source per run. Label estimates and unknown billing separately. Repeating a pass does not establish a gain. Installation shows availability only; report what approved assessment evidence and owner certification support graduation, or what is still missing.
 
 When the course owner names a student and unit, search `<training-root>/courses/` and the gradebook first. Read the existing syllabus, matching lesson/exam/rubric and sign-off; resume that scope rather than redesigning the course. Treat approval of one deliverable as authorization for that deliverable only, not the whole syllabus or a retry batch.
 
@@ -84,15 +88,15 @@ Rules:
 
 ## Phase 3 — Design
 
-→ Load `course-design`. Produces the **15-section** packet: syllabus with per-unit objectives, lessons, **formative dry runs**, **a demonstration on a different subject**, exams with undisclosed traps, A/B/C/F rubrics, self-grade requirement, entrustment target. Nothing is taught yet.
+→ Load `course-design` to produce an adaptive packet with a minimum evidence contract, measurable objectives, practice and feedback, a distinct demonstration, assessments, rubric bands from the policy, self-assessment and entrustment targets. Nothing is taught yet.
 
 ## Phase 4 — Sign-off (HARD GATE)
 
-Present the course owner with: the syllabus in one screen, per-unit objectives, the exam list, the grade bar, the attempt cap, the **formative/demonstration/critique plan**, the prior-artsy curriculum menu you chose from and what you rejected, the **entrustment target**, and the estimated cost of the whole course.
+Present the course owner with a concise syllabus summary, per-unit objectives, exams, grade bar, attempt cap, practice and feedback plan, curriculum alternatives and exclusions, entrustment target and estimated total cost.
 
 Then **stop and wait**. No teaching or graded run is authorized before approval. Any earlier placement/baseline needs its own explicit authorization.
 
-On approval write `SIGNOFF.md` from `course-design/templates/SIGNOFF.md`: date, what the owner approved, amendments, and the **authorized spend ceiling**. That file is the authorization record — no file, no training.
+On approval write `SIGNOFF.md` from `course-design/templates/SIGNOFF.md`. Include the exact `Policy SHA-256: <digest>` line from the gradebook policy command and rubric hashes. Record `signoff` in the gradebook before any formative or graded run. A mismatch blocks training. An amendment after approval requires a fresh packet and course ID.
 
 If the course owner amends the packet, update the packet *and* the rubric before proceeding. Never carry an amendment only in your head.
 
@@ -103,14 +107,14 @@ If the course owner amends the packet, update the packet *and* the rubric before
 ```
 lesson → formative dry run (ungraded, mechanical) → coaching
       → exam attempt 1 → grade → coach
-      → attempt 2 → attempt 3
+      → if below bar and authorized, coach and repeat within policy limits
 ```
 
-Three attempts maximum per exam. Formative runs don't count against that.
+Read `max_attempts` and `repeat_limit` from the approved policy. Practice and verified pre-work failures do not count. Pause on disputes. Verify evidence, spend and authorization before each retry.
 
 ## Phase 6 — Graduate or escalate
 
-**Pass** (course C or better, no must-pass F): install the skill, verify it loads, record the letter **and the entrustment level**.
+**Pass** only when every required exam and the mean of the accepted exam scores clear `pass_band`, with no unresolved must-pass failure or dispute. Have the owner confirm certification. Record the band and task-specific entrustment level; installation requires approval.
 
 With approval, copy the complete course skill directory into the verified student profile’s skills directory. Check discovery in that exact profile with `hermes -p STUDENT skills list`, then load the installed skill in a fresh session.
 
@@ -128,7 +132,7 @@ Record the *earned* level, not the hoped-for one. "Level 2" means the course own
 
 → Load `gradebook` to record either way.
 
-**Fail** (3 attempts, or an F on a must-pass criterion that won't clear): write `DIAGNOSIS.md` and bring it to the course owner. Attribute honestly:
+**Fail** (attempt cap, repeated failure limit or earlier authorized stop): write `DIAGNOSIS.md` and bring it to the course owner. Attribute honestly:
 
 - **student** — capability or tooling gap (missing tool, wrong model, no credentials).
 - **lesson** — the skill taught the wrong thing or taught it unclearly.
@@ -146,7 +150,7 @@ Record the *earned* level, not the hoped-for one. "Level 2" means the course own
 - **Writing the rubric after reading the answer.** Rubric first, always.
 - **Announcing the trap and grading it as a trap.** Pick one.
 - **Burning attempts on a broken harness.** A run that errors before the model works is `I`, not a failed attempt.
-- **Passing on self-report.** No artifact, no evidence, no grade above F.
+- **Passing on self-report.** Missing learner evidence earns the bottom band on its criterion.
 - **Grading an image by assertion.** Visual criteria get a real `vision_analyze` call and a verbatim quote.
 - **Recording an entrustment level you haven't earned.** Level 4 means the course owner stops checking. Don't say it unless it's true.
 - **Dumping whole manuals into context.** Phase 2 derives; it does not hoard.

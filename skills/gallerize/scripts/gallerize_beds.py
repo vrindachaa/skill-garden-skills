@@ -136,6 +136,11 @@ def flower_svg_varied(x, bed, idx):
 </svg>'''
 
 def build(m):
+    # The legacy direct CLI shares the same approval/representation gate as dispatch.
+    from gallerize import validate
+    validate(m)
+    if m["representation"]["type"] != "bed-garden":
+        raise ValueError("gallerize_beds.py only renders the approved bed-garden representation")
     beds = {}
     for x in m['items']:
         beds.setdefault(x.get('bed') or x.get('category') or 'uncategorized', []).append(x)

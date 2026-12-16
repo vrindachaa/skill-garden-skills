@@ -73,7 +73,7 @@ For browser JS, prefer Python triple-quoted strings and simple selectors. Avoid 
 
 If a browser operation unexpectedly yields an empty page, read `page_info()` and navigate to the intended URL again. Bring the actual target to the front before motion checks. Do not blindly reload a stale target.
 
-If Hallmark's render tier lacks Puppeteer, record the limitation and use available browser tools for real visual/interaction checks. Do not install a new browser or package without permission, and do not call a static pass a rendered pass.
+Use available browser tools for visual and interaction checks. Record limitations. Do not install a new browser or package without permission, and do not call a static pass a rendered pass.
 
 ## Multiple modes on one stage (switcher + ES-module 3D)
 

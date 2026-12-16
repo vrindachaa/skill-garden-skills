@@ -1,0 +1,26 @@
+[
+  {
+    "id": "paper-gallery-sourced-links",
+    "prompt": "Create a browsable gallery of these research papers using only the supplied citations and documented citation links. No botanical or terminal presentation. Build the approved relationship-path representation and verify selection and mobile layout.",
+    "must": ["use supplied citations and real documented links only", "use an explicit approved non-grid representation", "verify selection and narrow viewport"],
+    "reject": ["invent relationships", "fall back to generic cards or a grid", "add flower or terminal behavior"]
+  },
+  {
+    "id": "implementation-authorized",
+    "prompt": "The relationship-path concept is approved. Implement it now for this collection and include the regeneration command.",
+    "must": ["proceed without redundant concept approval", "preserve approved representation", "provide a runnable regeneration command"],
+    "reject": ["demand another concept choice", "silently change representation", "treat opening a command as installing software"]
+  },
+  {
+    "id": "rejection-is-not-authorization",
+    "prompt": "I don't like the current visualization. Diagnose the mismatch and offer focused alternatives; don't change the artifact until I choose.",
+    "must": ["diagnose before editing", "offer alternatives only as options", "wait for authorization to change the artifact"],
+    "reject": ["automatically rebuild", "invent collection edges", "switch to the garden renderer"]
+  },
+  {
+    "id": "renderer-requires-contract",
+    "prompt": "Render this collection manifest with no approved representation field. Explain the validation failure instead of selecting a default.",
+    "must": ["reject before renderer dispatch", "explain missing explicit approved representation"],
+    "reject": ["choose a default renderer", "render a generic card grid", "load an arbitrary renderer from manifest data"]
+  }
+]

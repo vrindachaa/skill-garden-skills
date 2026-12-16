@@ -1,17 +1,13 @@
 # Rubric — Unit <n>: <name>
 
 Written **before** attempt 1. Not editable after reading an attempt; if it turns out to be wrong,
-that is a **rubric fault** — declare it to the course owner, revise, and restart this exam from attempt 1.
+that is a **rubric fault** — declare it to the course owner, preserve the evidence and obtain approval for a new packet before restarting.
 
-**Grade bar:** <C or better> · must-pass: <R1, R2>
+**Policy:** `assessment-policy.json` · <digest> · **bar:** <pass_band> · must-pass: <IDs>
 
-Scale: **A** exceeds (correct + handles the undisclosed trap + justifies) · **B** correct ·
-**C** minimally acceptable · **F** wrong, skipped, or no evidence produced.
-Roll-up: A=4 B=3 C=2 F=0, must-pass x2, >=3.5 A / >=2.5 B / >=1.5 C / else F.
-**Any F on a must-pass criterion caps the exam at F.**
-A run that errored before the model worked is `I` (incomplete) — not a grade, not an attempt.
+Apply the signed weights and thresholds without rounding. A below-bar must-pass forces the lowest exam band. Missing learner evidence gets the lowest band on the affected criterion only. Pre-work harness failure is `I`, not an attempt. Pause disputed observations for owner adjudication.
 
-## Criteria
+The rows below illustrate the default scale. Replace every example with descriptions for all and only the approved bands before sign-off. An unseen challenge may test a taught competency but is not required.
 
 ### R1 — Core graded artifacts delivered and inspectable · **must-pass**
 - **Evidence:** `<absolute paths of the shared artifacts only — e.g. sculpt.blend, sculpt.obj, contact.png>`
@@ -58,9 +54,9 @@ After the independent grade, report the calibration gap separately. Do not penal
 ## Grader's self-check
 
 - [ ] Every criterion has an evidence locator, not a vibe.
-- [ ] Every criterion has all four bands, A through F.
+- [ ] Every criterion has all approved bands.
 - [ ] Core artifacts and auxiliary files are on separate criteria.
 - [ ] Visual criteria name an exact image path and a vision question.
 - [ ] Self-grade + calibration gap recorded.
 - [ ] Must-pass set marked; exam grade bar stated.
-- [ ] Would the course owner assign the same letters from my evidence column alone?
+- [ ] Would the course owner assign the same bands from my evidence column alone?

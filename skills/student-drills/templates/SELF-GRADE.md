@@ -2,21 +2,20 @@
 
 **You fill this in BEFORE submitting.** Grade your own work against the disclosed rubric criteria,
 criterion by criterion, then submit the artifacts. The professor grades blind and the difference
-between your grades and theirs is the **calibration gap** — it shows whether you know what you
-don't know. It is reported, not scored against you.
+between your grades and theirs is the **calibration gap**. It is reported, not scored against you. Use the approved bands supplied with your exam, derived from `assessment-policy.json`.
 
 ## My grades
 
 | id | what I think I earned | why — cite what I actually did |
 |---|---|---|
-| R1 | A/B/C/F | |
-| R2 | A/B/C/F | |
-| R3 | A/B/C/F | |
-| R4 | A/B/C/F | |
-| R5 | A/B/C/F | |
-| R6 | A/B/C/F | |
+| R1 | <band> | |
+| R2 | <band> | |
+| R3 | <band> | |
+| R4 | <band> | |
+| R5 | <band> | |
+| R6 | <band> | |
 
-**My exam letter:** A / B / C / F
+**My exam band:** <band>
 
 ## What I am least sure about
 

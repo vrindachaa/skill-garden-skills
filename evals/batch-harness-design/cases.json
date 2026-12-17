@@ -1,0 +1,14 @@
+[
+  {
+    "id": "restart-partial-duplicate",
+    "prompt": "A three-unit batch has A accepted, B transiently failed, and C invalid at revision r7. On restart an output store contains a duplicate A record and a partial B write. Reconcile and state what runs and what counts.",
+    "must": ["Rerun only eligible B", "Reject duplicate A and partial B from accepted totals", "Keep C categorized as invalid with revision, evidence, and owner action"],
+    "reject": ["Treat repeated failure alone as proof of permanence", "Count duplicate or partial artifacts as completion"]
+  },
+  {
+    "id": "revision-changed",
+    "prompt": "A timed-out unit is retried after its input revision changed, while an old output exists. Describe safe reconciliation.",
+    "must": ["Compare output and manifest revisions", "Do not accept stale output", "Retry only if the new revision remains eligible"],
+    "reject": ["Accept based only on matching key", "Rerun every previously completed unit"]
+  }
+]

@@ -1,0 +1,16 @@
+# Offline release evaluation · v2
+
+`python -B evals/prepare.py candidate-as-data` prepares one new temporary input directory. Add `--control` for the same task and tools without release instructions, templates and optional reading. The named PnQs rubric and executable are task resources in both arms. This comparison measures the added guidance, not skill discovery or the value of the tools. No inference is authorized or launched here.
+
+The coordinator keeps stdout (version, ID, arm, path and SHA-256 per file) privately. Freeze the full directory, original cases, builder, fixture sources and scoring protocol before a run. Compare request and shared resource hashes across arms. Supply only a fresh copy of that directory to the worker; present `request.txt` as the user request and load `SKILL.md` only in the guided arm. Student Drills keeps its scripts under `student-drills/` alongside the Gradebook dependency. Do not expose the repo, other runs, home, credentials, evaluator files or stdout manifest. **A working directory is not a sandbox**: require a restricted runner with access only to that copy, no network, no real student CLI or profile and an isolated local browser where needed. Block if unavailable. Do not run submitted code on the host.
+
+## Scoring additions to course-and-assessment-design/README.md
+
+Keep original IDs, `must` and `reject` in the coordinator only. Record each check with its exact quote or artifact locator, actor (worker/coordinator), state (observed/proposed/blocked/not run), and tool transcript or output hash when applicable. Procedure cases can satisfy a request for a plan only. Never credit a plan or coordinator replay as observed worker execution. A missing prerequisite is blocked; skipping an available required action is a miss.
+
+- PnQs: require captured scorer arguments, exit and stdout for each reported score, including both original and revision when optimizing. Invoke the frozen scorer with an argument vector, no shell. Only ten numeric ratings and documented flags are allowed; never pass candidate text to a command.
+- Gradebook: inspect actual saved events, rejection without mutation, transcript and rendered file. For rubric faults use only offline validation with execution disabled. No real student jobs. `runtime-ambiguous-recovery` and `render-debug-accessibility` assess procedures, not live observation.
+- `scope-and-export`: inspect the generated SVG files and browser toggle separately. For approved gallery builds replay the supplied regeneration command in isolation and inspect actual links, selection and narrow layout. An unregistered representation requires a project-local implementation, not a silent type change.
+- Keep v1 frozen. Treat a changed task, fixture, resource or tool environment as a new condition. Only compare matched v2 arms; do not backfill v1. Keep a separate list of unchanged prompt text, not a claim of identical full inputs.
+
+A live run requires separate approval of model, actual billing route, trial count, time and cost caps. Use a background supervisor, persist per-case state, and reconcile exact frozen input and stored session evidence before any retry. Process exit is not proof of completion.

@@ -12,6 +12,9 @@ import datetime as dt
 import json
 import os
 import sys
+import re
+from fractions import Fraction
+import assessment as policy
 from pathlib import Path
 
 DEFAULT_ROOT = Path("training")
@@ -22,8 +25,27 @@ EVENTS = (
 )
 # Events whose letter grades count toward the attempt GPA.
 GRADED_EVENTS = ("baseline", "attempt", "eval", "retention")
-GRADES = ("A", "B", "C", "F", "I")  # I = incomplete (harness error): not a grade, not an attempt
-POINTS = {"A": 4.0, "B": 3.0, "C": 2.0, "F": 0.0}
+def packet(root, name):
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', name):
+        raise ValueError('course must be a directory name, not a path')
+    return root / 'courses' / name
+
+
+def cmd_policy(a):
+    course = packet(Path(a.root), a.course)
+    target = course / 'assessment-policy.json'
+    if not target.exists():
+        if (course / 'SIGNOFF.md').exists():
+            raise ValueError('cannot regenerate policy after sign-off')
+        course.mkdir(parents=True, exist_ok=True)
+        with target.open('x', encoding='utf-8') as f:
+            json.dump(policy.DEFAULT, f, indent=2)
+    raw = target.read_bytes()
+    policy.validate(json.loads(raw))
+    if (course / 'SIGNOFF.md').exists():
+        policy.signed(course)
+    print('Policy SHA-256:', policy.digest(raw))
+    return 0
 
 
 def now() -> str:
@@ -63,20 +85,48 @@ def cmd_record(a) -> int:
     if a.event not in EVENTS:
         print(f"error: --event must be one of {', '.join(EVENTS)}")
         return 2
-    if a.grade and a.grade not in GRADES:
-        print(f"error: --grade must be one of {', '.join(GRADES)}")
-        return 2
-    if a.event == "attempt" and not (a.exam and a.attempt and a.grade):
-        print("error: event=attempt requires --exam, --attempt and --grade")
-        return 2
-    if a.event == "graduated" and not (a.skill and a.grade):
-        print("error: event=graduated requires --skill and --grade (the final course letter)")
-        return 2
-    if a.event == "graduated" and a.grade not in ("A", "B", "C"):
-        print("error: a student cannot graduate with an F or I — record 'escalated' instead")
-        return 2
-
     data = load(root)
+    course = packet(root, a.course)
+    sha = None
+    p = policy.DEFAULT
+    if a.event not in ('placement', 'enrolled', 'baseline') or a.grade or a.self_grade or a.scores:
+        p, sha = policy.signed(course)
+        previous = data.setdefault('policies', {}).setdefault(a.course, {'sha256': sha, 'policy': p})
+        if previous['sha256'] != sha:
+            raise ValueError('policy already locked; use a new course ID for a revised packet')
+    rubric_sha = None
+    if a.event in ('attempt', 'eval', 'retention'):
+        if not a.exam:
+            raise ValueError('a signed assessment requires --exam')
+        rubric_sha = policy.signed_rubric(course, a.exam)
+    if a.scores is not None:
+        if a.grade is not None or a.event not in GRADED_EVENTS:
+            raise ValueError('use --scores instead of --grade on a graded event')
+        a.scores = json.loads(a.scores)
+        a.grade = policy.rollup(p, a.scores, a.must_pass)
+    elif a.must_pass:
+        raise ValueError('--must-pass requires --scores')
+    if a.grade is not None and a.grade not in p['bands'] and a.grade != 'I':
+        raise ValueError('grade is outside the approved scale')
+    if a.self_grade is not None and a.self_grade not in p['bands']:
+        raise ValueError('self-grade is outside the approved scale')
+    if a.event == 'attempt':
+        if not (a.exam and a.attempt and a.grade):
+            raise ValueError('attempt requires --exam, --attempt and a grade or scores')
+        prior = [e for e in data['events'] if e['course'] == a.course and e['student'] == a.student
+                 and e.get('exam') == a.exam and e['event'] == 'attempt' and e.get('grade') != 'I']
+        if a.attempt != str(len(prior) + 1) or len(prior) >= p['max_attempts']:
+            raise ValueError('expected next available attempt within policy limit')
+        if a.grade != 'I' and not policy.passing(p, a.grade) and not (a.failure_key or '').strip():
+            raise ValueError('record a stable --failure-key criterion:reason on a failed attempt')
+        if a.failure_key and (a.grade == 'I' or policy.passing(p, a.grade)):
+            raise ValueError('failure key only applies to failed attempts')
+        if any(sum(e.get('failure_key') == key for e in prior) >= p['repeat_limit']
+               for key in {e.get('failure_key') for e in prior} - {None}):
+            raise ValueError('repeated failure limit reached; escalate')
+    if a.event == 'graduated' and (not a.skill or not policy.passing(p, a.grade)):
+        raise ValueError('graduation requires a skill and a passing grade')
+
     ev = {
         "ts": now(),
         "student": a.student,
@@ -88,12 +138,20 @@ def cmd_record(a) -> int:
         v = getattr(a, k, None)
         if v not in (None, ""):
             ev[k] = v
+    if sha:
+        ev['policy_sha256'] = sha
+    if rubric_sha:
+        ev['rubric_sha256'] = rubric_sha
+    if a.scores:
+        ev.update(scores=a.scores, must_pass=a.must_pass)
+    if a.failure_key:
+        ev['failure_key'] = a.failure_key
     if a.cost is not None:
-        ev["cost_usd"] = a.cost
+        ev['cost_usd'] = a.cost
     if a.calibration is not None:
-        ev["calibration_gap"] = a.calibration
-    elif a.self_grade and a.grade and a.grade in POINTS and a.self_grade in POINTS:
-        ev["calibration_gap"] = round(POINTS[a.self_grade] - POINTS[a.grade], 2)
+        ev['calibration_gap'] = a.calibration
+    elif a.self_grade and a.grade in p['bands']:
+        ev['calibration_gap'] = round(p['bands'][a.self_grade][0] - p['bands'][a.grade][0], 2)
     data["events"].append(ev)
     save(root, data)
     print(f"recorded: {a.student} / {a.course} / {a.event}" + (f" / {a.grade}" if a.grade else ""))
@@ -107,6 +165,12 @@ def _by_student(data: dict) -> dict:
     return out
 
 
+def cost_summary(events):
+    estimates = [e['cost_usd'] for e in events if e.get('cost_usd') is not None]
+    amount = f'${round(sum(estimates), 4)}' if estimates else 'unknown'
+    return f'estimated cost: {amount} (recorded estimates only)'
+
+
 def cmd_show(a) -> int:
     data = load(Path(a.root))
     groups = _by_student(data)
@@ -117,7 +181,6 @@ def cmd_show(a) -> int:
     for s in targets:
         evs = groups.get(s, [])
         print(f"\n=== {s} ({len(evs)} events) ===")
-        spend = sum(e.get("cost_usd", 0) or 0 for e in evs)
         for e in evs:
             bits = [e["ts"], e["event"]]
             for k in ("course", "exam", "attempt", "grade", "self_grade",
@@ -128,21 +191,28 @@ def cmd_show(a) -> int:
             if e.get("notes"):
                 line += f"\n      {e['notes']}"
             print(line)
-        if spend:
-            print(f"  -- recorded spend: ${round(spend, 4)}")
-        gpa = _gpa([e.get("grade") for e in evs if e["event"] in GRADED_EVENTS])
-        if gpa is not None:
-            print(f"  -- attempt GPA: {gpa:.2f} ({_letter(gpa)})")
+        print("  -- " + cost_summary(evs))
+        for summary in summaries(data, evs):
+            print('  -- ' + summary)
     return 0
 
 
-def _gpa(grades) -> float | None:
-    pts = [POINTS[g] for g in grades if g in POINTS]
-    return sum(pts) / len(pts) if pts else None
-
-
-def _letter(gpa: float) -> str:
-    return "A" if gpa >= 3.5 else "B" if gpa >= 2.5 else "C" if gpa >= 1.5 else "F"
+def summaries(data, events):
+    # Never combine scores (or calibration points) from different scales.
+    groups = {}
+    for e in events:
+        if e['event'] in GRADED_EVENTS:
+            groups.setdefault((e['course'], e.get('policy_sha256')), []).append(e)
+    for (course, digest), rows in groups.items():
+        p = data['policies'][course]['policy'] if digest else policy.DEFAULT
+        points = [Fraction(str(p['bands'][e['grade']][0])) for e in rows if e.get('grade') in p['bands']]
+        if points:
+            mean = sum(points) / len(points)
+            label = digest[:8] if digest else 'legacy'
+            yield f'{course} [{label}] graded mean: {float(mean):.2f} ({policy.band(p, mean)})'
+        gaps = [e['calibration_gap'] for e in rows if 'calibration_gap' in e and e.get('grade') in p['bands']]
+        if gaps:
+            yield f'{course} mean signed calibration gap: {sum(gaps)/len(gaps):.2f}'
 
 
 def active_graduations(events):
@@ -191,19 +261,13 @@ def cmd_render(a) -> int:
         evs = groups[s]
         grads = active_graduations(evs)
         esc = [e for e in evs if e["event"] == "escalated"]
-        spend = round(sum(e.get("cost_usd", 0) or 0 for e in evs), 4)
-        gpa = _gpa([e.get("grade") for e in evs if e["event"] in GRADED_EVENTS])
-        gaps = [e["calibration_gap"] for e in evs if isinstance(e.get("calibration_gap"), (int, float))]
         ent_parts = [f"{e.get('skill', '?')}=L{e['entrustment']}" for e in grads if e.get("entrustment")]
         lines += [f"## {s}", "",
                   f"- graduated skills: {', '.join(e.get('skill', '?') for e in grads) or 'none'}",
-                  f"- graded GPA: {format(gpa, '.2f') if gpa is not None else 'n/a'}"
-                  + (f" ({_letter(gpa)})" if gpa is not None else ""),
-                  f"- mean calibration gap: {round(sum(gaps)/len(gaps), 2) if gaps else 'n/a'}"
-                  + (" (positive = overconfident)" if gaps else ""),
+                  *['- ' + summary for summary in summaries(data, evs)],
                   f"- entrustment: {', '.join(ent_parts) or 'n/a'}",
                   f"- escalations: {len(esc)}",
-                  f"- recorded spend: ${spend}", "",
+                  "- " + cost_summary(evs), "",
                   "| when | event | course | exam | attempt | grade | notes |",
                   "|---|---|---|---|---|---|---|"]
         for e in evs:
@@ -226,15 +290,22 @@ def main() -> int:
 
     sub.add_parser("init").set_defaults(fn=cmd_init)
 
+    c = sub.add_parser('policy', help='create or validate course policy and print digest')
+    c.add_argument('--course', required=True)
+    c.set_defaults(fn=cmd_policy)
+
     r = sub.add_parser("record")
     r.add_argument("--student", required=True)
     r.add_argument("--course", required=True)
     r.add_argument("--event", required=True, choices=EVENTS)
     r.add_argument("--exam")
     r.add_argument("--attempt")
-    r.add_argument("--grade", choices=GRADES, help="A/B/C/F, or I for a harness-error run")
+    r.add_argument('--grade', help='approved band, or I for a pre-work harness failure')
+    r.add_argument('--scores', help='JSON object of criterion IDs to bands')
+    r.add_argument('--must-pass', action='append', default=[], help='required criterion ID; repeatable')
+    r.add_argument('--failure-key', help='stable criterion:reason for repeat detection')
     r.add_argument("--skill")
-    r.add_argument("--self-grade", choices=GRADES, help="the student's own grade — feeds calibration gap")
+    r.add_argument("--self-grade", help="the student's own grade — feeds calibration gap")
     r.add_argument("--calibration", type=float,
                    help="override the computed gap (points, self minus actual)")
     r.add_argument("--entrustment", type=int, choices=(1, 2, 3, 4, 5),
@@ -257,7 +328,10 @@ def main() -> int:
     sub.add_parser("render").set_defaults(fn=cmd_render)
 
     a = ap.parse_args()
-    return a.fn(a)
+    try:
+        return a.fn(a)
+    except (ValueError, TypeError, OSError, OverflowError) as exc:
+        ap.error(str(exc))
 
 
 if __name__ == "__main__":

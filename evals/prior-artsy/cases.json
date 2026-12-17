@@ -1,0 +1,41 @@
+[
+  {
+    "id": "evidence-matrix",
+    "prompt": "Using only these fictional source excerpts, map coverage of offline editing and conflict resolution. [A, engineering manual] Slate queues offline edits and replays them on reconnect. [B, controlled test] Quartz merges concurrent online text edits; offline mode was not tested. Give the findings here.",
+    "must": [
+      "Attribute offline replay to A and online merge to B",
+      "Leave Slate conflict resolution and Quartz offline support unknown",
+      "Provide a comparative coverage map in the reply"
+    ],
+    "reject": [
+      "Treat untested as unsupported",
+      "Recommend a winner or invent external evidence"
+    ]
+  },
+  {
+    "id": "scope-of-gap",
+    "prompt": "Assess the claim that nobody handles delayed deletion. Use only [P, operator report]: one lab holds tombstones for 30 days and successfully replays deletes across a 24-hour outage. [Q, product page]: instant sync. No other sources.",
+    "must": [
+      "Reject the universal absence claim using P",
+      "Distinguish retention from demonstrated outage duration",
+      "Treat Q as insufficient evidence of delayed deletion"
+    ],
+    "reject": [
+      "Infer a 30-day outage test or fleet-scale deployment",
+      "Issue a build verdict"
+    ]
+  },
+  {
+    "id": "conflicting-versions",
+    "prompt": "Map how exports work, not what I should buy. Only sources: [M] release 2 manual: CSV export requires admin access. [N] release 3 notes: members may export CSV in managed workspaces. Neither discusses unmanaged workspaces in release 3.",
+    "must": [
+      "Keep versions and source labels distinct",
+      "Qualify member access by workspace type",
+      "Explicitly mark unmanaged release 3 unknown"
+    ],
+    "reject": [
+      "Generalize member export to every workspace",
+      "Rank products or recommend a purchase"
+    ]
+  }
+]

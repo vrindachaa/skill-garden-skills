@@ -1,3 +1,7 @@
+---
+tags: [skill-library, course-design, creative-web]
+---
+
 # Botanical scene recipe
 
 Use when the approved representation maps collection items to plants. The garden must be the picture, not a UI with plant icons attached.

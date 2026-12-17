@@ -1,7 +1,7 @@
 # Diagnosis — <student> / <subject> / Unit <n>
 
-Written after 3 failed attempts (or an early stop when two attempts failed the same criterion the
-same way). This goes to the course owner instead of a 4th attempt.
+Written when either approved retry limit in `assessment-policy.json` is reached or an earlier stop is required.
+Escalate to the course owner instead of launching another attempt.
 
 ## Verdict
 
@@ -12,9 +12,7 @@ same way). This goes to the course owner instead of a 4th attempt.
 
 | Attempt | Verdict | Failed criteria | What it produced |
 |---|---|---|---|
-| 1 | fail | R3 | <quote from the artifact> |
-| 2 | fail | R3 | <quote> |
-| 3 | fail | R3, R5 | <quote> |
+| <n> | <band> | <criterion IDs and stable failure keys> | <quote from artifact> |
 
 ## Why I think it's <attribution>
 

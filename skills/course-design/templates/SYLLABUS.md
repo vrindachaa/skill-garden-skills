@@ -1,5 +1,7 @@
 # Syllabus — <subject> for <student>
 
+Adaptive document: include the sections needed for this course; no fixed section count. Preserve every contract below and add subject-specific sections as needed.
+
 ## 1. Identity
 | | |
 |---|---|
@@ -35,13 +37,13 @@
 - **Demonstration:** `demo/<file>` — <different subject>, same method
 - **Exam:** `exams/01-<name>.md` → artifact at `<absolute path>`
 - **Rubric:** `rubrics/01-<name>.md` — <n> criteria, <m> must-pass
-- **Trap (undisclosed in the exam):** <the failure mode it must avoid>
+- **Optional transfer case (instructor only):** <unseen instance of a taught capability>
 - **Entrustment at pass:** level <n>
 
 ## 7. Assessment
-- Criteria + A/B/C/F bands per unit rubric.
-- Roll-up: A=4 B=3 C=2 F=0, must-pass ×2, >=3.5 A / >=2.5 B / >=1.5 C; must-pass F caps exam at F.
-- **Grade bar:** course C or better, no F on a must-pass criterion.
+- Policy: `assessment-policy.json` · <digest> · <all approved bands and thresholds>
+- Weights: <criterion overrides and must-pass multiplier>. Below-bar must-pass forces bottom band.
+- Bar: <pass_band>. All required exams and the mean of their accepted grades must meet it.
 
 ## 8. Formative work
 Ungraded, mechanically checked, **not** counted as attempts. Runs before each exam so feedback lands before the student pays for a graded attempt.
@@ -50,19 +52,22 @@ Ungraded, mechanically checked, **not** counted as attempts. Runs before each ex
 Worked example of a **different subject** using the same technique. Contains no coordinates or answers from the exams.
 
 ## 10. Critique and calibration
-The student self-grades A/B/C/F per criterion before submitting. Professor grades blind.
-**Calibration gap** reported per criterion (self-grade vs actual). Not itself graded — it diagnoses whether the student knows what it doesn't know.
+The student self-grades disclosed criteria using the approved bands. Professor grades blind.
+Report calibration in policy points, not as proof of learning or a scored penalty.
 
 ## 11. Schedule / budget
 | Unit | Formative | Exam attempts | Est. tokens | Est. cost |
 |---|---|---|---|---|
-| 1 | $<x> | 3 max | ~<n>k | $<x> |
+| 1 | $<x> | <max_attempts> | ~<n>k | $<x> |
 
 ## 12. Policies
-- Evidence contract: <list the required artifacts and their locations; keep examiner-only material separate>
-- Attempt cap: 3 per exam. Formative runs don't count.
-- A run that errors before the model works is `I` — not a grade, not an attempt.
-- Rubrics are not edited after reading an attempt; a rubric fault goes to the course owner.
+- Evidence contract: <required artifacts, formats, absolute paths, provenance and submission point; separate student-visible requirements from instructor-only material>
+- Disclosed must-pass conditions/confusers: <list explicitly>. Hidden traps, if used, are taught diagnostics only and never must-pass.
+- Stop at <max_attempts> per exam or <repeat_limit> matching failures. Practice does not count.
+- Only verified failure before model work is `I`; timeout/empty output alone is unresolved, not a free retry.
+- Rubrics and policy are byte-hashed and signed before attempt 1; revalidate both before every launch and grade. Drift/missing/malformed signatures block action; preserve history and obtain fresh approval/version.
+- Installation is not learning: graduation requires passing evidence under the approved policy and owner certification.
+- Baseline/resume: locate and continue existing records; disclose comparability, model/profile state, provenance and cost uncertainty. Reassess/invalidate conclusions after relevant policy, rubric, evaluator, harness or environment changes.
 
 ## 13. Feedback
 Coaching after an attempt names failed criteria by id and quotes what was produced. It **never** contains the answer — no target coordinates, no completed artifact, no exact commands that bypass the judgment.

@@ -6,15 +6,17 @@
 
 ## Scorecard
 
+`assessment-policy.json` · <digest> · default examples below; replace with approved bands.
+
 | id | must-pass | grade | evidence observed | note |
 |---|---|---|---|---|
 | R1 | yes | B | `<quoted output / file fact>` | correct, justification thin |
 | R2 | yes | F | `<quoted output>` | expected <x>, got <y> |
 | R3 | no | C | vision_analyze: "<verbatim quote>" | reads from the front only |
 
-**Weighted mean:** <x.xx>  (A=4 B=3 C=2 F=0, must-pass x2)
-**Exam grade: <LETTER>** — <"capped at F by must-pass R2" / "mean maps to B"> · bar was <C or better>
-**Result: PASS / FAIL**
+**Weighted mean:** <unrounded result and signed weights>
+**Exam band:** <label, bar and any must-pass override> · failure key if below bar: <criterion:reason>
+**Result:** PASS / FAIL / HOLD FOR ADJUDICATION (hold is not a grade)
 
 ## Calibration (reported, not scored)
 

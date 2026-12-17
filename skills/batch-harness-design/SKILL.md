@@ -8,11 +8,36 @@ metadata:
   hermes:
     tags: [batch, fan-out, orchestration, reliability, checkpoints]
     related_skills: [cost-gated-fanout]
+tags: [skill-library, course-design]
 ---
 
 # Batch Harness Design
 
 Use when partial failure is normal and completed work must survive a restart. Before launch, design four pieces: a frozen manifest, a one-unit producer, an outer supervisor, and a reconciler. These can be files and processes, queue workers and a database, or local functions. No particular scheduler is required.
+
+## Optional project configuration
+
+Both orchestration skills use this same optional project-root `config.md` contract. Read it only when present. Apply its values as project defaults; explicit user instructions for this run take precedence, and skill safety requirements remain mandatory. Missing entries use the defaults stated in the skill. Do not infer private preferences or require local tools. Malformed values, conflicting directives, unknown billing routes, or unresolved precedence mean stop before launching and ask for clarification; never guess or silently choose. Configuration cannot itself authorize spend or access.
+
+```md
+# Project orchestration defaults
+## orchestration
+max_concurrency: 2
+max_attempts_per_unit: 2
+unit_timeout: 10m
+job_deadline: 60m
+retry_policy: transient-only
+## billing
+provider: <approved provider or none>
+route: <approved model/route or none>
+budget_ceiling: <amount and currency, or none>
+## authorization
+paid_work: approval-required
+route_substitution: approval-required
+scale_up: approval-required
+```
+
+Treat concurrency, attempts and deadlines as defaults, not runtime-enforced guarantees. Confirm the launcher can enforce applicable limits, include retries and in-flight work in budget bounds, and obtain explicit user authorization for paid work, route substitution or scaling. If limits cannot be enforced or billing is uncertain, do not launch under a claimed hard cap.
 
 ## Define the unit and evidence
 
@@ -42,8 +67,11 @@ accepted = keys(durable_outputs passing revision and acceptance checks)
 unexpected = accepted - expected
 missing = expected - accepted
 pending = missing - permanently_skipped_at_this_revision
+runnable = pending & eligible_at_current_revision & admitted_by_supervisor
 ```
 
 Reject unexpected, duplicate, stale and corrupt results rather than counting them. Resume only eligible pending keys. Report every missing key in exactly one category with a reason, evidence and an owner action; distinguish retry exhaustion from invalid input. Never call an exit code or heartbeat proof of coverage.
 
-**Offline rehearsal:** For manifest `A,B,C`, accept `A`, fail `B` transiently and permanently skip `C`. Restart: only `B` should run. After `B` succeeds, report `A,B` accepted and `C` missing with its skip reason. Inject a duplicate `A` and a partial `B` write separately; neither should inflate the accepted count. For paid workers, pair this design with a preflight budget and admission gate (see `cost-gated-fanout`).
+For every exclusion record `key | revision | reason | evidence locator | owner → next action`. If the locator is missing, flag the gap rather than inventing it. Immediately before dispatch recheck eligibility and admission against the current manifest; an input change invalidates old output but does not authorize a retry.
+
+**Offline rehearsal:** Restart a document conversion with one valid result, a partial write and an unsupported format. Inject a duplicate receipt. Check that only the eligible unfinished conversion runs, the accepted total is unique, and the unsupported file has a validation record and a correction request. Then revoke eligibility during backoff and verify no dispatch. For paid workers, pair this design with a preflight budget and admission gate (see `cost-gated-fanout`).

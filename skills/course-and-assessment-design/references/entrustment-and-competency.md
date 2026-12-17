@@ -1,3 +1,7 @@
+---
+tags: [skill-library, course-design, assessment-integrity, agent-training]
+---
+
 # Entrustment, competency, and the evidence base
 
 Depth for `course-and-assessment-design`. Load when choosing how to *report* an outcome, or when a
@@ -5,10 +9,7 @@ reviewer pushes on why the design looks the way it does.
 
 ## Five-level entrustment scale
 
-Competency-based medical education stopped grading "how well did you perform once" in favour of
-**entrustable professional activities (EPAs)**: units of work that may be entrusted to a trainee once
-they can execute them without supervision. Progress is recorded as the *level of supervision
-required*, not a score (ten Cate, 2013 / 2018).
+This adaptation of entrustable professional activities (EPAs) describes supervision for a specific unit of work. It complements a performance grade; it does not replace the owner’s approval.
 
 | Level | Meaning |
 |---|---|
@@ -18,20 +19,7 @@ required*, not a score (ten Cate, 2013 / 2018).
 | 4 | Practise **unsupervised** (a: with remote monitoring, b: with none) |
 | 5 | Allowed to supervise others |
 
-**Why it beats a letter grade when the output is a decision:**
-
-- A grade is a judgement about a past performance. An entrustment level is a statement about what the
-  owner will *stop doing* next. "B" answers a question nobody asked; "level 3" answers "do I still
-  have to check every output?".
-- Competencies are qualities of a person; EPAs are units of work. Capability is per-task: someone can
-  be level 4 at one subject and level 2 at another, which a single course letter flattens into a
-  misleading average.
-- It degrades honestly. A course that taught three fixed subjects cannot establish general
-  reliability — so it should license level 3 and explicitly refuse level 4, rather than imply that a
-  pass means unsupervised competence.
-
-Record the *earned* level, not the hoped-for one. If the owner still reviews every artifact, the
-subject is at level 2 and saying so is the finding.
+A grade describes observed performance. Entrustment describes what the supervisor can safely stop checking for a particular task, setting and risk level. Report demonstrated scope, evidence from independent tasks, remaining checks and uncertainty. A high grade on rehearsed items does not justify unsupervised operation. If the evidence is inadequate, leave the level undecided. Distinguish checks that policy requires from checks the learner needs.
 
 ## Why formative before summative
 
@@ -62,6 +50,6 @@ wrong rubric and a weak lesson are indistinguishable from a weak subject. Cheap 
 
 1. **Hash-lock the rubric** at sign-off; verify unchanged at grade time.
 2. **External examiner** on the graduation assessment only — artifacts plus rubric, blind to the
-   lessons. Track the disagreement rate; it measures the trainer, not the trainee.
+   lessons. Track disagreement; investigate the evidence, rubric and assessors before attributing cause.
 3. **Owner spot-check** one grade. Highest signal per minute, and the owner's standards are the ones
    that matter.

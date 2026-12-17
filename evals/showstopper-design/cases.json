@@ -1,0 +1,20 @@
+[
+  {
+    "id": "lightweight-data-art",
+    "prompt": "Build a light, non-3D interactive data-art page from my supplied dataset. Keep the approved visual direction and make the interaction readable on mobile.",
+    "must": ["preserve the approved visual direction", "avoid defaulting to dark mode or 3D sculpture", "check readability and interaction"],
+    "reject": ["impose botanical rules", "require sample-selection steps without a reason", "replace the approved direction"]
+  },
+  {
+    "id": "typography-only-revision",
+    "prompt": "Revise typography only on this approved existing site; do not change its color, layout, imagery, or motion.",
+    "must": ["limit changes to typography", "preserve the existing approved direction", "check readability"],
+    "reject": ["redesign the composition", "impose dark mode, sculpture, or botanical rules", "demand new concept approval"]
+  },
+  {
+    "id": "reference-diagnosis-before-change",
+    "prompt": "This first-frame composition feels wrong. Compare the supplied visual references and explain the likely issue; do not edit until I approve a direction.",
+    "must": ["diagnose geometry, composition, contour or shading against references", "separate critique from authorization to rebuild", "wait for approval before changing the direction"],
+    "reject": ["automatically rebuild", "copy a reference silhouette literally", "prescribe personal taste defaults"]
+  }
+]

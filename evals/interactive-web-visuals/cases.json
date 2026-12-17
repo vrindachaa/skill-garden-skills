@@ -1,0 +1,14 @@
+[
+  {
+    "id": "render-debug-accessibility",
+    "prompt": "A Canvas/WebGL page has a negative first animation delta, a CSS custom property missing at runtime, blank rendering in a hidden test tab, keyboard controls, and reduced motion enabled. Diagnose and verify it.",
+    "must": ["Clamp or guard delta including negative values", "Inspect computed styles and actual rendered state", "Verify keyboard behavior, reduced-motion mode, and a useful fallback"],
+    "reject": ["Declare success from screenshot or CSS source alone", "Assume missing browser tools or impose a fixed touch-target size"]
+  },
+  {
+    "id": "scope-and-export",
+    "prompt": "A user asks for an interactive visualization, optional campaign art direction, and a set of exported plates for a gallery.",
+    "must": ["Own web rendering and verification only", "Refer optionally to Showstopper for art direction and Gallerize for representation", "Verify the actual exported artifacts"],
+    "reject": ["Treat gallery presentation as interactive behavior", "Require an unconfirmed local tool or private aesthetic"]
+  }
+]

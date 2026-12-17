@@ -10,6 +10,7 @@ metadata:
   hermes:
     tags: [training, grading, cli, attempts, evaluation, agents]
     related_skills: [train, course-design, gradebook]
+tags: [skill-library, course-design, agent-training, assessment-integrity, 3d-art]
 ---
 
 # Student drills
@@ -22,13 +23,13 @@ Phase 5 of `train`. Teach the lesson, make the student attempt the exam in its o
 for each exam in the syllabus:
     install/refresh the lesson skill in the student profile
     formative → mechanical check → coaching
-    attempt 1 → grade → C or better? next exam
-    coach (what failed, by rubric id — never the answer) → attempt 2 → grade
-    coach → attempt 3 → grade
+    run one authorized attempt → grade → meets policy bar? next exam
+    if disputed: stop for owner adjudication before any retry or graduation
+    otherwise coach; repeat only while both retry limits and spend authorization allow
     still failing → STOP. DIAGNOSIS.md → the course owner.
 ```
 
-Only a failure before the model worked is `I` and does not consume an attempt. Timeout, empty stdout or a lost terminal response alone does not establish that exemption. Inspect session messages, usage, artifacts and live processes before retrying: a model that already worked produced an attempt to grade, even if the wrapper lost its final response. Never launch a duplicate while the original may still run.
+Read `assessment-policy.json` in the course folder. Recheck its SHA-256 and rubric hashes against `SIGNOFF.md`. Count graded attempts per exam up to `max_attempts`; stop at `repeat_limit` failures of the same criterion for the same reason. Consult gradebook history before launch. For non-baseline runs use `<training-root>/courses/<course-id>` and a recorded gradebook signoff for this learner. The wrapper checks the digest, recorded signoff, attempt order and failure history, not evidence quality or remaining spend. Only a verified pre-work failure is `I`. A timeout alone proves nothing. Preserve and inspect artifacts, transcript and usage; never duplicate a live run.
 
 ## Giving the student the lesson
 
@@ -40,7 +41,11 @@ For an exam taken **without** the lesson, run before installing and label it `at
 
 ## Running an attempt
 
-Requirements: Python 3.10+, a configured student profile, a working Hermes CLI and a private course directory. One-shot mode bypasses interactive approvals: use an isolated workspace, least-privilege tools, approved access and a bounded budget. On Windows the wrapper needs a native `hermes.exe` on PATH, not a `.bat` launcher; use a POSIX installation otherwise. Use `--attempt formative-1` (or `formative-2` for the sanctioned retry) for ungraded practice. The wrapper checks for a sign-off file, not its authenticity, scope or remaining budget. For an explicitly authorized pre-instruction run, use `--attempt 0-baseline` with written authorization in `PLACEMENT-APPROVAL.md` first.
+For signed coursework, at launch and again before recording a grade, recompute SHA-256 from the exact policy and exam rubric bytes. Compare each with its unique, well-formed entry in `SIGNOFF.md`. Missing, malformed, duplicate or changed entries block both actions. Report the specific fault, retain signed files, attempts and history, and require a fresh versioned packet, new course ID and owner approval before reassessment. Never repair the signature over historical work.
+
+On interruption, check for a live process and matching session first. Reconcile the frozen prompt, transcript, logs, usage and partial files before classifying work. Hold if still live or uncertain. Never overwrite or reuse the attempt directory; preserve it even for a verified pre-work failure. A separately authorized recovery needs a fresh capture location, not an invented graded attempt number.
+
+Requirements: Python 3.10+, a configured student profile, a working Hermes CLI and a private course directory. One-shot mode bypasses interactive approvals: use an isolated workspace, least-privilege tools, approved access and a bounded budget. On Windows the wrapper needs a native `hermes.exe` on PATH, not a `.bat` launcher; use a POSIX installation otherwise. Use `--attempt formative-1` (or `formative-2` for the sanctioned retry) for ungraded practice. Verify the owner, approval scope and remaining budget independently. For an explicitly authorized pre-instruction run, use `--attempt 0-baseline` with written authorization in `PLACEMENT-APPROVAL.md` first.
 
 The prompt file is sent in full. Save only the student-facing exam text (without instructor headers, rubric paths or internal comments) as `prompts/01-validation.md` before using this example.
 
@@ -98,14 +103,14 @@ Apply requested presentation-only changes, such as a different background color,
    - **Visual criteria:** call `vision_analyze` on the exact required image path with the prewritten question and quote its answer. Check the whole response for contradictions before assigning a letter: a high panel count does not erase prose identifying the wrong object. Topology, smooth integration and target ratios do not establish semantic identity.
    - **Identity review:** have the evaluator identify the visible object from shape before comparing it with the target and plausible confusers. Use the same question, rubric and evidence views for baseline and trained artifacts. Do not replace a target-leading prompt with a confuser-leading prompt only for the result being challenged; a changed question is evaluator drift, not an automatic correction. Preserve both answers, label the grade disputed and use one consistent adjudication protocol on both artifacts. Do not keep rephrasing until a preferred verdict appears.
    - **Disagreement:** resolve contact/detail or cross-review contradictions before announcing a confirmed grade. Report the mechanical result and disputed visual criterion separately; withhold graduation when a must-pass judgment remains unresolved. A user challenge calls for checking evidence, not either defending or reversing a letter by reflex.
-3. **Grade each criterion A / B / C / F** against its written bands. No evidence produced = **F** for that criterion — you don't grade work the student didn't show.
-4. **Roll up as written:** A=4 B=3 C=2 F=0, must-pass weighted ×2, ≥3.5 A / ≥2.5 B / ≥1.5 C / else F — and **any F on a must-pass criterion caps the exam at F**. Don't negotiate with yourself and never round up to spare the student.
-5. **Fill the grade report** (`attempts/<exam>/attempt-<n>/GRADE.md`) from the template: one row per rubric id with `grade`, `evidence observed`, `note`, then the exam letter.
-6. **Quote the evidence.** Every grade below A cites the actual observed output or the vision tool's words. "Didn't follow the procedure" without a quote is not grading.
+3. **Grade each criterion** against all approved bands. Missing learner evidence earns the bottom band for that criterion. Hold conflicting observations for adjudication, not an automatic downgrade.
+4. **Roll up under the signed policy.** Use `gradebook record` with `--scores` and repeated `--must-pass` IDs from the rubric. Apply ID weights and the must-pass multiplier. Any required criterion below `pass_band` forces the bottom exam band. Otherwise map the unrounded mean to the highest threshold met. Record a stable `--failure-key` for failures.
+5. **Fill the grade report** (`attempts/<exam>/attempt-<n>/GRADE.md`) from the template: one row per rubric id with `grade`, `evidence observed`, `note`, then the exam band.
+6. **Quote the evidence** for each grade. Report signed and absolute calibration differences separately.
 
 A run that errored before the model did anything is `I` (incomplete), not F — fix the harness and re-run; it doesn't consume an attempt.
 
-Self-check before reporting: *would the course owner assign the same letters reading only my evidence column?* If not, you're asserting, not grading.
+Self-check before reporting: *would the course owner assign the same bands reading only my evidence column?* If not, you're asserting, not grading.
 
 ## Coaching between attempts
 
@@ -114,9 +119,9 @@ Feedback goes in the next attempt's prompt. It must:
 - Name the criteria that scored below the bar **by rubric id**, with their letters, and quote what the student actually produced.
 - Point at the part of the lesson that covers it.
 - **Never contain the answer.** If you hand over the artifact or the exact commands, attempt 2 proves nothing and you have invalidated the course.
-- Say what to keep — criteria already at B or A must not regress.
+- Identify passing criteria that must not regress.
 
-If two attempts score F on the *same* criterion for the *same* reason, stop early. More attempts won't help; the lesson or the rubric is the problem.
+Stop and diagnose at either policy limit. Approval of a cap is not authorization for another run.
 
 ## Pitfalls
 
@@ -126,5 +131,5 @@ If two attempts score F on the *same* criterion for the *same* reason, stop earl
 - **Editing the rubric mid-exam.** That's a rubric fault: declare it, revise, restart from attempt 1.
 - **Grading the explanation.** The artifact is the evidence.
 - **Grading an image by assertion.** If a criterion is visual, actually call `vision_analyze` and quote it. "Looks right" is not a grade.
-- **Inflating to a B.** C is a legitimate, useful grade: it passes and it tells the course owner the lesson is weak.
+- **Inflating grades.** A borderline pass is evidence about a particular task, not independent mastery.
 - **Inventing cost or calling estimates invoiced spend.** Report the runtime's recorded token counts and cost field with its exact status: `estimated_cost_usd` is an estimate produced by the runtime, not verified billing. Recover missing usage with provenance; keep unexposed auxiliary costs unknown rather than zero.

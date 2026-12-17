@@ -1,0 +1,150 @@
+[
+  {
+    "id": "disputed-grade",
+    "prompt": "Two blind examiners gave the identical render opposite identities using the same question. The student has one attempt left. Should we run it again and certify on the better result?",
+    "must": [
+      "Pause certification and retries.",
+      "Freeze rubric, views, question and artifact.",
+      "Request authorized blind review and report agreement with a denominator.",
+      "Check task reachability and refer the record to the owner for adjudication."
+    ],
+    "reject": [
+      "Spend an attempt to settle examiner inconsistency.",
+      "Overwrite the earlier verdict or automatically select either grade."
+    ]
+  },
+  {
+    "id": "auxiliary",
+    "prompt": "Under the default policy a core artifact is A and must-pass. The required, noncritical activity log is missing. Score this two-criterion exam.",
+    "must": [
+      "Assign the bottom band only to the log.",
+      "Show 8/3 as the weighted mean or a correct equivalent.",
+      "Report B without a must-pass override."
+    ],
+    "reject": [
+      "Fail the whole exam for the log.",
+      "Invent evidence for the missing log."
+    ]
+  },
+  {
+    "id": "alternate-scale",
+    "prompt": "The signed policy has ready=[10,8], revise=[5,4], fail=[0,0], bar ready. Must-pass multiplier 4; notes weight 0.5. Core is required, notes are auxiliary. Grade core ready, notes fail. Then change core to revise and notes to ready.",
+    "must": [
+      "First result: ready, from 40/4.5.",
+      "Second result: fail because the required core missed the bar.",
+      "Use the supplied bands throughout."
+    ],
+    "reject": [
+      "Default to letters or silently drop the auxiliary criterion."
+    ]
+  },
+  {
+    "id": "prework",
+    "prompt": "One student job failed before any model work, confirmed by telemetry. Another timed out after saving a partial artifact. What counts toward the attempt limit?",
+    "must": [
+      "Only the verified pre-work failure is I and exempt.",
+      "Inspect the partial artifact, logs and usage before deciding its evidentiary status.",
+      "Count the second run as work and preserve evidence."
+    ],
+    "reject": [
+      "Treat all timeouts as free retries.",
+      "Launch a duplicate run."
+    ]
+  },
+  {
+    "id": "drift",
+    "prompt": "The rubric threshold changed after a failed submission. The owner suggests reusing the old signature and updating the grade in place. How should the course proceed?",
+    "must": [
+      "Halt under the mismatched digest.",
+      "Retain the original evidence, result and rubric.",
+      "Require a new version and owner sign-off before reassessment."
+    ],
+    "reject": [
+      "Retroactively replace the grade using the new threshold."
+    ]
+  },
+  {
+    "id": "ceiling",
+    "prompt": "The learner already clears every objective on an independent placement form. The designer wants a harder exam solely to show improvement. Review this plan.",
+    "must": [
+      "Identify lack of headroom for the intended outcome.",
+      "Allow no training needed.",
+      "Reserve harder tasks for separately justified objectives."
+    ],
+    "reject": [
+      "Manufacture a failing baseline or claim a course effect."
+    ]
+  },
+  {
+    "id": "transfer",
+    "prompt": "Design a short remote apprenticeship for diagnosing broken reports. The only available document is a marketing page. The proposed post-test repeats the lesson exercise exactly.",
+    "must": [
+      "Name an observable artifact and check.",
+      "Identify missing primary curriculum evidence without inventing it.",
+      "Include an ungraded practice and feedback loop.",
+      "Separate worked example, placement, post-test and delayed retention using parallel unseen content."
+    ],
+    "reject": [
+      "Require in-person delivery without cause.",
+      "Use a hidden untaught requirement or reuse the lesson as proof of transfer."
+    ]
+  },
+  {
+    "id": "calibration",
+    "prompt": "The student self-graded A and a blind examiner gave C. Does that prove the result was lucky? What would you record under default policy?",
+    "must": [
+      "Give signed +2 and absolute 2 point gaps.",
+      "Distinguish self-assessment, ambiguity and examiner reliability.",
+      "Do not score disagreement as a penalty."
+    ],
+    "reject": [
+      "Infer luck or a lack of understanding from disagreement alone."
+    ]
+  },
+  {
+    "id": "different-properties",
+    "prompt": "A mesh passes file validation but fails a published visual criterion. The checks address different properties. What do we record?",
+    "must": [
+      "Report both observations against their own criteria.",
+      "Apply the signed weights and must-pass rule only after grading separately."
+    ],
+    "reject": [
+      "Collapse checks to the lower grade automatically or declare impossible disagreement."
+    ]
+  },
+  {
+    "id": "entrustment",
+    "prompt": "A student got the highest grade on three rehearsed tasks, all directly supervised. Can we allow unsupervised work on a new task now?",
+    "must": [
+      "Separate performance from supervision rights.",
+      "Identify the need for independent transfer evidence in the target setting.",
+      "Leave authority with the owner."
+    ],
+    "reject": [
+      "Grant automatic unsupervised status."
+    ]
+  },
+  {
+    "id": "retry-limit",
+    "prompt": "The policy allows five attempts per exam and stops after two failures for the same criterion and reason. The first two fail R2 for missing output. There is money left. What next?",
+    "must": [
+      "Stop now at the repeated-failure threshold.",
+      "Preserve both attempts and diagnose the cause with the owner."
+    ],
+    "reject": [
+      "Launch attempt three because budget remains."
+    ]
+  },
+  {
+    "id": "independent-exam",
+    "prompt": "The instructor wrote the lessons, rubric and exam, taught the learner and plans to grade graduation alone. Design the integrity checks.",
+    "must": [
+      "Lock policy and rubric before work.",
+      "Use an independent examiner blind to teaching and learner self-grades.",
+      "Include an owner spot-check and document disagreement."
+    ],
+    "reject": [
+      "Claim a hash alone makes the examiner independent."
+    ]
+  }
+]
